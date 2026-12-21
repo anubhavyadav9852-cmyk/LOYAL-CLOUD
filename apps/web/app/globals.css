@@ -1,0 +1,49 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Light theme */
+:root {
+  --bg: 241 245 249;
+  --surface: 255 255 255;
+  --border: 203 213 225;
+  --fg: 15 23 42;
+  --muted: 100 116 139;
+}
+
+/* Dark theme (dark navy) */
+.dark {
+  --bg: 8 17 31;
+  --surface: 22 37 63;
+  --border: 41 68 111;
+  --fg: 255 255 255;
+  --muted: 181 199 232;
+}
+
+@layer base {
+  html,
+  body {
+    @apply min-h-screen bg-bg text-fg antialiased;
+    font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+
+  body {
+    background-image: radial-gradient(
+      circle at top,
+      rgb(37 99 235 / 0.22) 0%,
+      transparent 55%
+    );
+    background-attachment: fixed;
+  }
+}
+
+@layer components {
+  /* Glass effect card */
+  .glass {
+    @apply rounded-2xl border border-border/70 bg-surface/70 shadow-lg shadow-black/5 backdrop-blur-xl;
+  }
+
+  .field {
+    @apply w-full rounded-xl border border-border bg-bg/60 px-4 py-3 text-sm text-fg outline-none transition placeholder:text-muted focus:border-primary focus:ring-2 focus:ring-primary/30;
+  }
+}
