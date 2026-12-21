@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { signIn } from "next-auth/react";
 import { useState, type FormEvent } from "react";
 import Button from "../../components/Button";
 import Logo from "../../components/Logo";
@@ -14,9 +15,9 @@ export default function RegisterPage() {
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  // UI only: real account creation arrives in Phase 2.
-  function onSubmit(e: FormEvent) {
+  async function onSubmit(e: FormEvent) {
     e.preventDefault();
 
     if (password !== confirm) {
@@ -25,7 +26,38 @@ export default function RegisterPage() {
     }
 
     setError("");
+    setLoading(true);
+
+    const res = await fetch("/api/register", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ username, email, password }),
+    });
+
+    if (!res.ok) {
+      const data = (await res.json().catch(() => null)) as { error?: string } | null;
+      setError(data?.error ?? "Could not create the account.");
+      setLoading(false);
+      return;
+    }
+
+    // Log the new user in right away.
+    const login = await signIn("credentials", {
+      email,
+      password,
+      remember: "false",
+      redirect: false,
+    });
+
+    setLoading(false);
+
+    if (!login || login.error) {
+      router.push("/login");
+      return;
+    }
+
     router.push("/dashboard");
+    router.refresh();
   }
 
   return (
@@ -112,8 +144,8 @@ export default function RegisterPage() {
           </p>
         )}
 
-        <Button type="submit" full>
-          Create Account
+        <Button type="submit" full disabled={loading}>
+          {loading ? "Creating account..." : "Create Account"}
         </Button>
 
         <p className="text-center text-sm text-muted">

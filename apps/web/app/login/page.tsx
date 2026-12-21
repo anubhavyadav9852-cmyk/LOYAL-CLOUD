@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { signIn } from "next-auth/react";
 import { useState, type FormEvent } from "react";
 import Button from "../../components/Button";
 import Logo from "../../components/Logo";
@@ -12,11 +13,30 @@ export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [remember, setRemember] = useState(false);
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  // UI only: real authentication arrives in Phase 2.
-  function onSubmit(e: FormEvent) {
+  async function onSubmit(e: FormEvent) {
     e.preventDefault();
+    setError("");
+    setLoading(true);
+
+    const res = await signIn("credentials", {
+      email,
+      password,
+      remember: String(remember),
+      redirect: false,
+    });
+
+    setLoading(false);
+
+    if (!res || res.error) {
+      setError("Invalid email or password.");
+      return;
+    }
+
     router.push("/dashboard");
+    router.refresh();
   }
 
   return (
@@ -79,8 +99,14 @@ export default function LoginPage() {
           </Link>
         </div>
 
-        <Button type="submit" full>
-          Login
+        {error && (
+          <p role="alert" className="text-sm font-medium text-danger">
+            {error}
+          </p>
+        )}
+
+        <Button type="submit" full disabled={loading}>
+          {loading ? "Logging in..." : "Login"}
         </Button>
 
         <p className="text-center text-sm text-muted">

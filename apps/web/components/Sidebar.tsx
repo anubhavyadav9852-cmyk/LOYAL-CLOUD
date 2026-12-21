@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { signOut } from "next-auth/react";
 import { cn } from "@loyallp/ui";
 import Logo from "./Logo";
 
@@ -83,13 +84,14 @@ export default function Sidebar({ open, onClose }: SidebarProps) {
           })}
         </nav>
 
-        <Link
-          href="/login"
-          className="flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium text-danger transition hover:bg-danger/10"
+        <button
+          type="button"
+          onClick={() => signOut({ callbackUrl: "/login" })}
+          className="flex items-center gap-3 rounded-xl px-4 py-3 text-left text-sm font-medium text-danger transition hover:bg-danger/10"
         >
           <LogOut size={18} />
           Logout
-        </Link>
+        </button>
       </aside>
     </>
   );
