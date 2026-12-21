@@ -1,0 +1,16 @@
+# Local development database:  docker compose up -d
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: loyallp
+      POSTGRES_PASSWORD: loyallp
+      POSTGRES_DB: loyallp
+    ports:
+      - "5432:5432"
+    volumes:
+      - loyallp-pgdata:/var/lib/postgresql/data
+
+volumes:
+  loyallp-pgdata:
