@@ -20,6 +20,48 @@ model User {
   role         Role     @default(USER)
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
+  servers      Server[]
 
   @@map("users")
+}
+
+/// A machine running the Wings daemon.
+model Node {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  fqdn      String
+  port      Int      @default(8080)
+  scheme    String   @default("http")
+  /// Shared secret between the panel and this node's Wings daemon.
+  token     String
+  /// Memory the panel may allocate on this node, in MB.
+  memory    Int
+  createdAt DateTime @default(now())
+  servers   Server[]
+
+  @@map("nodes")
+}
+
+model Server {
+  id        String   @id @default(uuid())
+  name      String
+  /// PAPER, PURPUR, FABRIC, FORGE, VANILLA, VELOCITY or BUNGEECORD
+  type      String
+  version   String   @default("LATEST")
+  /// Memory in MB
+  memory    Int
+  /// CPU limit in percent of one core (100 = 1 core). 0 means unlimited.
+  cpu       Int      @default(0)
+  /// Public port on the node
+  port      Int
+  nodeId    String
+  node      Node     @relation(fields: [nodeId], references: [id], onDelete: Restrict)
+  ownerId   String
+  owner     User     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([nodeId, port])
+  @@index([ownerId])
+  @@map("servers")
 }

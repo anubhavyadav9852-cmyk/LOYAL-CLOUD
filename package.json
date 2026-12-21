@@ -1,6 +1,6 @@
 {
   "name": "loyallp-cloud",
-  "version": "0.1.0",
+  "version": "0.3.0",
   "private": true,
   "description": "LoyalLP Cloud - Modern Minecraft Hosting Panel (Turborepo monorepo)",
   "author": "LoyalLP",
@@ -14,7 +14,8 @@
     "dev": "turbo run dev",
     "build": "turbo run build",
     "typecheck": "turbo run typecheck",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "wings": "npm run watch -w wings"
   },
   "devDependencies": {
     "prettier": "^3.4.2",

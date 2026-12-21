@@ -1,0 +1,17 @@
+# Run the Wings daemon on a node:
+#   WINGS_TOKEN=<token from the node page> docker compose -f docker-compose.wings.yml up -d --build
+#
+# The data directory is mounted at the SAME path inside and outside the container,
+# because Wings tells the host Docker daemon to bind-mount it into game servers.
+services:
+  wings:
+    build: ./apps/wings
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      WINGS_TOKEN: ${WINGS_TOKEN:?Set WINGS_TOKEN to the token shown on the node page}
+      WINGS_DATA_DIR: /var/lib/loyallp
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - /var/lib/loyallp:/var/lib/loyallp
